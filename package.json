@@ -6,6 +6,7 @@
   "files": [
     "lib"
   ],
+  "sideEffects": false,
   "scripts": {
     "prepack": "npm run build",
     "prebuild": "rimraf lib",
