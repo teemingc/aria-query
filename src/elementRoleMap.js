@@ -2,25 +2,32 @@
 import { create_map } from './util/create_map.js';
 import rolesMap from './rolesMap.js';
 
-/** @type {Array<[ARIARoleRelationConcept, ARIARoleDefinitionKey[]]>} */
-const elementRoles = [];
+/**
+ * Lists each HTML concept with the roles related to it
+ */
+function element_roles() {
+  /** @type {Array<[ARIARoleRelationConcept, ARIARoleDefinitionKey[]]>} */
+  const elementRoles = [];
 
-for (const [key, role] of rolesMap.entries()) {
-  for (const relation of [...role.baseConcepts, ...role.relatedConcepts]) {
-    const concept = relation.concept;
-    if (relation.module !== 'HTML' || !concept) continue;
+  for (const [key, role] of rolesMap.entries()) {
+    for (const relation of [...role.baseConcepts, ...role.relatedConcepts]) {
+      const concept = relation.concept;
+      if (relation.module !== 'HTML' || !concept) continue;
 
-    const existing = elementRoles.find((entry) => concept_equals(entry[0], concept));
-    const roles = existing ? existing[1] : [];
+      const existing = elementRoles.find((entry) => concept_equals(entry[0], concept));
+      const roles = existing ? existing[1] : [];
 
-    if (!roles.includes(key)) {
-      roles.push(key);
-    }
+      if (!roles.includes(key)) {
+        roles.push(key);
+      }
 
-    if (!existing) {
-      elementRoles.push([concept, roles]);
+      if (!existing) {
+        elementRoles.push([concept, roles]);
+      }
     }
   }
+
+  return elementRoles;
 }
 
 /**
@@ -63,7 +70,7 @@ function concept_equals(a, b) {
 }
 
 // lookups ignore `constraints` on the concept itself, and only compare the name and attributes
-export default create_map(
-  elementRoles,
+export default /*#__PURE__*/ create_map(
+  /*#__PURE__*/ element_roles(),
   (a, b) => a.name === b.name && attributes_equal(a.attributes, b.attributes),
 );

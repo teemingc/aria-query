@@ -390,4 +390,4 @@ const dom = [
   }],
 ];
 
-export default create_map(dom);
+export default /*#__PURE__*/ create_map(dom);

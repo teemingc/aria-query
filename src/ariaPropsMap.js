@@ -220,4 +220,4 @@ const properties = [
   }],
 ];
 
-export default create_map(properties);
+export default /*#__PURE__*/ create_map(properties);
