@@ -1,7 +1,7 @@
 #!/usr/bin/env node --harmony
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 const baseDir = 'src/etc/roles';
 
@@ -154,10 +154,8 @@ fs.readFile(path.join('scripts/roles.json'), {
       aria[name]['baseConcepts'] = [];
 
       const file = [
-        '/**',
-        ' * @flow',
-        ' */',
-        `const ${camelName}: ARIARoleDefinition = {`,
+        "/** @type {import('../../../types.js').ARIARoleDefinition} */",
+        `const ${camelName} = {`,
         Object.keys(aria[name])
           .sort()
           .filter((prop) => {
@@ -239,6 +237,7 @@ fs.readFile(path.join('scripts/roles.json'), {
         '};',
         '',
         `export default ${camelName};`,
+        '',
       ];
       let subDir = '';
       if (aria[name].abstract) {
@@ -272,7 +271,7 @@ fs.readFile(path.join('scripts/roles.json'), {
 
 function requiresMapper (roles, path, depth) {
   return roles.map(role => {
-    return `${constructIndent(depth)}import ${role[1]} from './${path}/${role[1]}';`;
+    return `${constructIndent(depth)}import ${role[1]} from './${path}/${role[1]}.js';`;
   }).join('\n');
 }
 
@@ -320,16 +319,14 @@ fs.readFile(path.join('scripts/roles.json'), {
     ].forEach(requires => {
       fs.writeFile(
         path.join(baseDir, `${requires[1]}.js`),
-        '/**\n'
-        + ' * @flow\n'
-        + ' */\n'
-        + `${requiresMapper(requires[0], path.join(requires[2]), 0)}\n`
+        `${requiresMapper(requires[0], path.join(requires[2]), 0)}\n`
         + `\n`
-        + `const ${requires[1]}: RoleDefinitions = [\n`
+        + "/** @type {import('../../types.js').RoleDefinitions} */\n"
+        + `const ${requires[1]} = [\n`
         + `${requiresCombiner(requires[0], 1)}\n`
         + `];\n`
         + `\n`
-        + `export default ${requires[1]};`,
+        + `export default ${requires[1]};\n`,
         {
           encoding: 'ascii'
         },
